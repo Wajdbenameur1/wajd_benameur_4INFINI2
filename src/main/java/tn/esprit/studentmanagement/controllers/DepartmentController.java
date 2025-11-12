@@ -31,6 +31,6 @@ public class DepartmentController {
     }
 
     @DeleteMapping("/deleteDepartment/{id}")
-    public void deleteDepartment(@PathVariable Long id) {
+    public void deleteDepartment(@PathVariable long id) {
       departmentService.deleteDepartment(id); }
 }

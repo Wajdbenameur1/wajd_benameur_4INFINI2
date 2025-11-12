@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     tools {
-        maven "Maven-System"   // nom configuré dans Jenkins
+        maven "Maven"   // nom configuré dans Jenkins
         jdk "JDK-17"           // nom configuré dans Jenkins
     }
 

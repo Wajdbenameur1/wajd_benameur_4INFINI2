@@ -5,9 +5,7 @@ pipeline {
         maven "Maven"   // nom configuré dans Jenkins
         jdk "JDK-17"           // nom configuré dans Jenkins
     }
-    triggers {
-        githubPush() // 🔔 Déclenche automatiquement quand un push est reçu
-    }
+    
 
     stages {
         stage('Checkout') {

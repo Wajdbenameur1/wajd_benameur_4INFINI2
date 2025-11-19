@@ -55,7 +55,6 @@ pipeline {
             steps {
                 // Supprime les images locales pour libérer de l'espace
                 sh "docker image rm ${IMAGE_NAME}:${IMAGE_TAG} || true"
-                sh "docker image rm ${IMAGE_NAME}:latest || true"
             }
         }
     }

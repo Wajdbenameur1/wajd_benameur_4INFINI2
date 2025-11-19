@@ -2,19 +2,21 @@ pipeline {
     agent any
 
     tools {
-        maven "Maven"   // nom configuré dans Jenkins
-        jdk "JDK-17"           // nom configuré dans Jenkins
+        maven "Maven"
+        jdk "JDK-17"
     }
+
     environment {
         IMAGE_NAME = "student/mon-app"
-        IMAGE_TAG  = "${env.BUILD_NUMBER}" // tag unique par build
+        IMAGE_TAG  = "${env.BUILD_NUMBER}" // tag unique pour chaque build
     }
-       stages {
+
+    stages {
         stage('Checkout') {
             steps {
                 git branch: 'main',
                     url: 'https://github.com/Wajdbenameur1/wajd_benameur_4INFINI2.git',
-                    credentialsId: 'github-credentials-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	'
+                    credentialsId: 'github-credentials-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'
             }
         }
 
@@ -24,47 +26,47 @@ pipeline {
             }
         }
 
-        stage('Archive') {
+        stage('Archive Artifacts') {
             steps {
                 archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
             }
         }
+
         stage('Docker: Build Image') {
             steps {
                 script {
-                    // Build image Docker à partir du Dockerfile à la racine
                     dockerImage = docker.build("${IMAGE_NAME}:${IMAGE_TAG}")
                 }
             }
         }
-            stage('Docker: Push to Docker Hub') {
+
+        stage('Docker: Push to Docker Hub') {
             steps {
                 script {
-                    // Push image sur Docker Hub en utilisant les credentials Jenkins
-                    docker.withRegistry('https://registry.hub.docker.com', 'dockerhub-credentials-dckr_pat_Ql-8FgjuRJ_EQxQstL6Wf8RJG3w') {
+                    // Utilisation sécurisée du credential Jenkins pour Docker
+                    docker.withRegistry('https://registry.hub.docker.com', 'dockerhub-credentials') {
                         dockerImage.push()         // push avec numéro de build
                         dockerImage.push('latest') // push latest
                     }
                 }
             }
         }
-            stage('Cleanup') {
+
+        stage('Cleanup') {
             steps {
-                // Supprime les images temporaires pour libérer de l'espace
+                // Supprime les images locales pour libérer de l'espace
                 sh "docker image rm ${IMAGE_NAME}:${IMAGE_TAG} || true"
                 sh "docker image rm ${IMAGE_NAME}:latest || true"
             }
         }
-   
-           
     }
 
     post {
         success {
-            echo "Build succeeded"
+            echo "Build succeeded!"
         }
         failure {
-            echo "Build failed"
+            echo "Build failed!"
         }
     }
 }

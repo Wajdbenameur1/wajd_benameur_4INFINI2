@@ -46,7 +46,6 @@ pipeline {
                     // Utilisation sécurisée du credential Jenkins pour Docker
                     docker.withRegistry('https://registry.hub.docker.com', 'dockerhub-credentials') {
                         dockerImage.push()         // push avec numéro de build
-                        dockerImage.push('latest') // push latest
                     }
                 }
             }

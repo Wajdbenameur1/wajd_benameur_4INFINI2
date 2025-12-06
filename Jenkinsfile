@@ -54,8 +54,9 @@ pipeline {
         stage('Deploy to Kubernetes') {
             steps {
                  withEnv(["KUBECONFIG=/home/ega-wajd/.kube/config"]) {
-               kubectl apply -f k8s/mysql-secret.yaml
-               kubectl apply -f k8s/mysql-pvc.yaml
+                     
+              kubectl apply -f k8s/mysql-secret.yaml
+              kubectl apply -f k8s/mysql-pvc.yaml
                kubectl apply -f k8s/mysql-deployment.yaml
                kubectl apply -f k8s/springboot-deployment.yaml
 

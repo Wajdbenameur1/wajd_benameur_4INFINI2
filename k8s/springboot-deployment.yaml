@@ -36,6 +36,7 @@ spec:
 
             - name: SPRING_DATASOURCE_DRIVER_CLASS_NAME
               value: com.mysql.cj.jdbc.Driver
+              
 ---
 apiVersion: v1
 kind: Service

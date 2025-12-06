@@ -20,6 +20,18 @@ spec:
           valueFrom:
             secretKeyRef:
               name: mysql-secret
+              key: mysql-root-password
+        - name: MYSQL_DATABASE
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
+              key: mysql-database
+        - name: MYSQL_USER
+          value: root
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secret
               key: mysql-password
         ports:
         - containerPort: 3306

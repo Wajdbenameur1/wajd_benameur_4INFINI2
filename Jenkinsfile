@@ -53,7 +53,7 @@ pipeline {
 
         stage('Deploy to Kubernetes') {
             steps {
-                withEnv(["KUBECONFIG=/home/ega-wajd/.kube/config"]) {
+                withEnv(["KUBECONFIG=/var/lib/jenkins/.kube/config"]) {
                     sh 'kubectl apply -f k8s/mysql-secret.yaml'
                     sh 'kubectl apply -f k8s/mysql-pvc.yaml'
                     sh 'kubectl apply -f k8s/mysql-deployment.yaml'

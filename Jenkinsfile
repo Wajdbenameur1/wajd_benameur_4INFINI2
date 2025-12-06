@@ -50,9 +50,31 @@ pipeline {
                 }
             }
         }
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh '''
+                    echo "Déploiement de MySQL et de l'application..."
+                    
+                    minikube kubectl -- apply -f k8s/mysql-secret.yaml
+                    minikube kubectl -- apply -f k8s/mysql-pvc.yaml
+                    minikube kubectl -- apply -f k8s/mysql-deployment.yaml
+                    
+                    echo "Attente que MySQL soit prêt (90 secondes)..."
+                    sleep 90
+                    
+                    minikube kubectl -- apply -f k8s/student-app-deployment.yaml
+                    
+                    echo "Redémarrage du pod pour prendre la nouvelle image..."
+                    minikube kubectl -- rollout restart deployment/student-app
+                    
+                    echo "Déploiement terminé avec succès !"
+                '''
+            }
+        }
         stage('Cleanup') {
             steps {
                 sh "docker image rm ${IMAGE_NAME}:${IMAGE_TAG} || true"
+                sh "docker image rm ${IMAGE_NAME}:latest || true"
             }
         }
     }

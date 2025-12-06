@@ -50,8 +50,6 @@ pipeline {
                 }
             }
         }
-
-        
         stage('Cleanup') {
             steps {
                 sh "docker image rm ${IMAGE_NAME}:${IMAGE_TAG} || true"

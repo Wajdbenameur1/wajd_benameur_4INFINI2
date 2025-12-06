@@ -9,10 +9,10 @@ pipeline {
     environment {
         IMAGE_NAME = "wajd376/mon-app"
         IMAGE_TAG  = "${env.BUILD_NUMBER}"
-        DOCKERHUB_CREDENTIALS = 'dockerhub-credentials'
     }
 
     stages {
+        // 1. Récupération du code
         stage('Checkout') {
             steps {
                 git branch: 'main',
@@ -21,17 +21,28 @@ pipeline {
             }
         }
 
+        // 2. Build Maven
         stage('Build Maven') {
             steps {
                 sh "mvn clean package -DskipTests"
             }
         }
 
+        // 3. Archive du JAR (pour la trace)
+        stage('Archive Artifacts') {
+            steps {
+                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+            }
+        }
+
+        
+
+        // 5. Docker Build & Push
         stage('Docker Build & Push') {
             steps {
                 script {
                     dockerImage = docker.build("${IMAGE_NAME}:${IMAGE_TAG}")
-                    docker.withRegistry('https://index.docker.io/v1/', DOCKERHUB_CREDENTIALS) {
+                    docker.withRegistry('https://index.docker.io/v1/', 'dockerhub-credentials') {
                         dockerImage.push()
                         dockerImage.push("latest")
                     }
@@ -39,17 +50,22 @@ pipeline {
             }
         }
 
+        // 6. Déploiement Kubernetes (sans kubeconfig, sans credential !)
         stage('Deploy to Kubernetes') {
             steps {
-                withKubeConfig([credentialsId: 'kubeconfig-minikube']) {   // à créer dans Jenkins
-                    sh '''
-                        kubectl apply -f k8s/mysql-secret.yaml
-                        kubectl apply -f k8s/mysql-pvc.yaml
-                        kubectl apply -f k8s/mysql-deployment.yaml
-                        sleep 60   # attendre que MySQL soit prêt
-                        kubectl apply -f k8s/student-app-deployment.yaml
-                    '''
-                }
+                sh '''
+                    # Utilisation directe de minikube kubectl --> aucun credential requis
+                    minikube kubectl -- apply -f k8s/mysql-secret.yaml
+                    minikube kubectl -- apply -f k8s/mysql-pvc.yaml
+                    minikube kubectl -- apply -f k8s/mysql-deployment.yaml
+                    
+                    echo "Attente du démarrage de MySQL (90s)..."
+                    sleep 90
+                    
+                    # Forcer le pull de la dernière image
+                    minikube kubectl -- rollout restart deployment student-app || true
+                    minikube kubectl -- apply -f k8s/student-app-deployment.yaml
+                '''
             }
         }
     }
@@ -57,12 +73,13 @@ pipeline {
     post {
         always {
             sh "docker image rm ${IMAGE_NAME}:${IMAGE_TAG} || true"
+            sh "docker image rm ${IMAGE_NAME}:latest || true"
         }
         success {
-            echo "Déploiement Kubernetes réussi !"
+            echo "Pipeline CI/CD COMPLET et DÉPLOIEMENT KUBERNETES RÉUSSI !"
         }
         failure {
-            echo "Échec du pipeline"
+            echo "Pipeline échoué"
         }
     }
 }

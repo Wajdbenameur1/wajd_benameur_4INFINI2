@@ -8,14 +8,15 @@ pipeline {
 
     environment {
         IMAGE_NAME = "wajd376/mon-app"
-        IMAGE_TAG  = "${env.BUILD_NUMBER}" // tag unique pour chaque build
+        IMAGE_TAG  = "${env.BUILD_NUMBER}"
+        DOCKERHUB_CREDENTIALS = 'dockerhub-credentials'
     }
 
     stages {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/Wajdbenameur1/wajd_benameur_4INFINI2.git',
+                    url: 'https://github.com/Wajdbenameur1/wajd_benameur_4INFINFI2.git',
                     credentialsId: 'github-credentials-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'
             }
         }
@@ -26,45 +27,42 @@ pipeline {
             }
         }
 
-        stage('Archive Artifacts') {
-            steps {
-                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
-            }
-        }
-
-        stage('Docker: Build Image') {
+        stage('Docker Build & Push') {
             steps {
                 script {
                     dockerImage = docker.build("${IMAGE_NAME}:${IMAGE_TAG}")
-                }
-            }
-        }
-
-        stage('Docker: Push to Docker Hub') {
-            steps {
-                script {
-                    docker.withRegistry('https://registry.hub.docker.com', 'dockerhub-credentials') {
-                        dockerImage.push()                  // push avec numéro de build
-                        dockerImage.push("latest")          // push avec tag latest
+                    docker.withRegistry('https://index.docker.io/v1/', DOCKERHUB_CREDENTIALS) {
+                        dockerImage.push()
+                        dockerImage.push("latest")
                     }
                 }
             }
         }
 
-        
-        stage('Cleanup') {
+        stage('Deploy to Kubernetes') {
             steps {
-                sh "docker image rm ${IMAGE_NAME}:${IMAGE_TAG} || true"
+                withKubeConfig([credentialsId: 'kubeconfig-minikube']) {   // à créer dans Jenkins
+                    sh '''
+                        kubectl apply -f k8s/mysql-secret.yaml
+                        kubectl apply -f k8s/mysql-pvc.yaml
+                        kubectl apply -f k8s/mysql-deployment.yaml
+                        sleep 60   # attendre que MySQL soit prêt
+                        kubectl apply -f k8s/student-app-deployment.yaml
+                    '''
+                }
             }
         }
     }
 
     post {
+        always {
+            sh "docker image rm ${IMAGE_NAME}:${IMAGE_TAG} || true"
+        }
         success {
-            echo "✅ Pipeline succeeded!"
+            echo "Déploiement Kubernetes réussi !"
         }
         failure {
-            echo "❌ Pipeline échoué. Vérifie les logs pour plus de détails."
+            echo "Échec du pipeline"
         }
     }
 }

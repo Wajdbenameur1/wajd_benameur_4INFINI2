@@ -58,6 +58,8 @@ pipeline {
                     sh 'kubectl apply -f k8s/mysql-pvc.yaml'
                     sh 'kubectl apply -f k8s/mysql-deployment.yaml'
                     sh 'kubectl apply -f k8s/springboot-deployment.yaml'
+                    sh 'kubectl rollout status deployment/mysql'
+
                 }
             }
         }

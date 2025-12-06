@@ -15,7 +15,7 @@ spec:
       containers:
         - name: student-management
           image: wajd376/mon-app:latest
-          imagePullPolicy: Always
+          imagePullPolicy: Never
           ports:
             - containerPort: 8089
           env:

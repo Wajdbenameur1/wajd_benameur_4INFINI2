@@ -54,10 +54,11 @@ pipeline {
         stage('Deploy to Kubernetes') {
             steps {
                 sh '''
-               kubectl apply -f mysql-secret.yaml
-               kubectl apply -f mysql-pvc.yaml
-               kubectl apply -f mysql-deployment.yaml
-               kubectl apply -f spring-deployment.yaml
+               kubectl apply -f k8s/mysql-secret.yaml
+               kubectl apply -f k8s/mysql-pvc.yaml
+               kubectl apply -f k8s/mysql-deployment.yaml
+               kubectl apply -f k8s/springboot-deployment.yaml
+
 
                 '''
             }

@@ -51,18 +51,7 @@ pipeline {
             }
         }
 
-        stage('Deploy to Kubernetes') {
-            steps {
-                withEnv(["KUBECONFIG=/var/lib/jenkins/.kube/config"]) {
-                    sh 'kubectl apply -f k8s/mysql-secret.yaml'
-                    sh 'kubectl apply -f k8s/mysql-pvc.yaml'
-                    sh 'kubectl apply -f k8s/mysql-deployment.yaml'
-                    sh 'kubectl apply -f k8s/springboot-deployment.yaml'
-
-                }
-            }
-        }
-
+        
         stage('Cleanup') {
             steps {
                 sh "docker image rm ${IMAGE_NAME}:${IMAGE_TAG} || true"

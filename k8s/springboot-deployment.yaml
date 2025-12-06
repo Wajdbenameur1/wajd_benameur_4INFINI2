@@ -15,6 +15,7 @@ spec:
       containers:
         - name: student-management
           image: wajd376/mon-app:latest
+          command: ["java", "-jar", "/app/app.jar"]
           imagePullPolicy: Never
           ports:
             - containerPort: 8089

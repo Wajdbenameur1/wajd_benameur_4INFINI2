@@ -52,7 +52,11 @@ pipeline {
         }
         stage('Deploy to Kubernetes') {
             steps {
+                withEnv(['KUBECONFIG=/var/lib/jenkins/.minikube/config']) {
                 sh '''
+                # On dit explicitement à kubectl de faire confiance au CA de Minikube
+                        mkdir -p ~/.kube
+                        cp /var/lib/jenkins/.minikube/config ~/.kube/config
                     echo "Déploiement de MySQL et de l'application..."
                     
                     minikube kubectl -- apply -f k8s/mysql-secret.yaml
@@ -69,6 +73,7 @@ pipeline {
                     
                     echo "Déploiement terminé avec succès !"
                 '''
+                }
             }
         }
         stage('Cleanup') {

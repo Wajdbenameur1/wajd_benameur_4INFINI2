@@ -10,4 +10,4 @@ spec:
     - protocol: TCP  
       port: 8089  
       targetPort: 8089  
-      nodePort: 30089  # Port NodePort entre 30000-32767  
+      nodePort: 30090  # Port NodePort entre 30000-32767  

@@ -67,7 +67,8 @@ pipeline {
                     sh "kubectl apply -f k8s/spring-service.yaml -n ${KUBE_NAMESPACE}"
 
                     // Optionnel : attendre que les pods soient prêts
-                    sh "kubectl rollout status deployment/student-management -n ${KUBE_NAMESPACE}"
+                    sh "kubectl rollout status deployment/spring-deployment -n ${K8S_NAMESPACE}"
+
                 }
                 }
             }

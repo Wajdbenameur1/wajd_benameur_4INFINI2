@@ -1,40 +1,42 @@
-apiVersion: apps/v1  
-kind: Deployment  
-metadata:  
-  name: spring-deployment  
-spec:  
-  replicas: 1  
-  selector:  
-    matchLabels:  
-      app: spring-app  
-  template:  
-    metadata:  
-      labels:  
-        app: spring-app  
-    spec:  
-      containers:  
-        - name: spring-app  
-          image: wajd376/mon-app:latest  # Utilisez votre image Docker  
-          ports:  
-            - containerPort: 8089  
-          env:  
-            - name: SPRING_DATASOURCE_URL  
-              value: "jdbc:mysql://localhost:3306/studentdb?createDatabaseIfNotExist=true"  # Remplacez ${MYSQL_DATABASE} par le nom de votre DB  
-            - name: SPRING_DATASOURCE_USERNAME  
-              valueFrom:  
-                secretKeyRef:  
-                  name: mysql-secret  
-                  key: MYSQL_USER  
-            - name: SPRING_DATASOURCE_PASSWORD  
-              valueFrom:  
-                secretKeyRef:  
-                  name: mysql-secret  
-                  key: MYSQL_PASSWORD  
-            - name: SPRING_DATASOURCE_DRIVER_CLASS_NAME  
-              value: "com.mysql.cj.jdbc.Driver"  
-            - name: SPRING_JPA_SHOW_SQL  
-              value: "true"  
-            - name: SPRING_JPA_HIBERNATE_DDL_AUTO  
-              value: "update"  
-            - name: SERVER_SERVLET_CONTEXT_PATH  
-              value: "/student"  
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spring-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spring-app
+  template:
+    metadata:
+      labels:
+        app: spring-app
+    spec:
+      imagePullSecrets:
+        - name: dockerhub-credentials   # <-- Ajouté ici
+      containers:
+        - name: spring-app
+          image: wajd376/mon-app:latest
+          ports:
+            - containerPort: 8089
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:mysql://mysql-service:3306/studentdb?createDatabaseIfNotExist=true"
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_USER
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_PASSWORD
+            - name: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+              value: "com.mysql.cj.jdbc.Driver"
+            - name: SPRING_JPA_SHOW_SQL
+              value: "true"
+            - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+              value: "update"
+            - name: SERVER_SERVLET_CONTEXT_PATH
+              value: "/student"

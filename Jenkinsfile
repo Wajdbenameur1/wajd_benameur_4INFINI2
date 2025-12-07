@@ -56,7 +56,8 @@ pipeline {
             steps {
                 script {
                   withEnv(["KUBECONFIG=/home/jenkins/.kube/config"]) {
-                    // Appliquer le Secret, le ConfigMap (si besoin) et les fichiers YAML
+                    sh "kubectl apply -f k8s/mysql-pvc.yaml -n ${KUBE_NAMESPACE}"
+                    
                     sh "kubectl apply -f k8s/mysql-secret.yaml -n ${KUBE_NAMESPACE}"
                     sh "kubectl apply -f k8s/mysql-deployment.yaml -n ${KUBE_NAMESPACE}"
                     sh "kubectl apply -f k8s/mysql-service.yaml -n ${KUBE_NAMESPACE}"

@@ -35,7 +35,6 @@ pipeline {
         stage('Docker: Build Image') {
             steps {
                 script {
-                    sh "eval \$(minikube docker-env)"
                     dockerImage = docker.build("${IMAGE_NAME}:${IMAGE_TAG}")
                 }
             }

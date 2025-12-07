@@ -19,7 +19,7 @@ spec:
             - containerPort: 8089  
           env:  
             - name: SPRING_DATASOURCE_URL  
-              value: "jdbc:mysql://mysql-service:3306/${MYSQL_DATABASE}"  # Remplacez ${MYSQL_DATABASE} par le nom de votre DB  
+              value: "jdbc:mysql://localhost:3306/studentdb?createDatabaseIfNotExist=true"  # Remplacez ${MYSQL_DATABASE} par le nom de votre DB  
             - name: SPRING_DATASOURCE_USERNAME  
               valueFrom:  
                 secretKeyRef:  

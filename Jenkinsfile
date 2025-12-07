@@ -62,8 +62,8 @@ pipeline {
                     sh "kubectl apply -f k8s/mysql-service.yaml -n ${KUBE_NAMESPACE}"
 
                     // Déploiement Spring Boot
-                    sh "kubectl apply -f k8s/springboot-deployment.yaml -n ${KUBE_NAMESPACE}"
-                    sh "kubectl apply -f k8s/springboot-service.yaml -n ${KUBE_NAMESPACE}"
+                    sh "kubectl apply -f k8s/spring-deployment.yaml -n ${KUBE_NAMESPACE}"
+                    sh "kubectl apply -f k8s/spring-service.yaml -n ${KUBE_NAMESPACE}"
 
                     // Optionnel : attendre que les pods soient prêts
                     sh "kubectl rollout status deployment/student-management -n ${KUBE_NAMESPACE}"

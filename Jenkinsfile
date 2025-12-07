@@ -55,6 +55,7 @@ pipeline {
         stage('Deploy to Kubernetes') {
             steps {
                 script {
+                  withEnv(["KUBECONFIG=/var/lib/jenkins/.kube/config"]) {
                     // Appliquer le Secret, le ConfigMap (si besoin) et les fichiers YAML
                     sh "kubectl apply -f k8s/mysql-secret.yaml -n ${KUBE_NAMESPACE}"
                     sh "kubectl apply -f k8s/mysql-deployment.yaml -n ${KUBE_NAMESPACE}"
@@ -66,6 +67,7 @@ pipeline {
 
                     // Optionnel : attendre que les pods soient prêts
                     sh "kubectl rollout status deployment/student-management -n ${KUBE_NAMESPACE}"
+                }
                 }
             }
         }

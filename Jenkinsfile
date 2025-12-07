@@ -9,6 +9,7 @@ pipeline {
     environment {
         IMAGE_NAME = "wajd376/mon-app"
         IMAGE_TAG  = "${env.BUILD_NUMBER}" // tag unique pour chaque build
+        KUBE_NAMESPACE = "wajd-ns"          // namespace Kubernetes
     }
 
     stages {
@@ -50,7 +51,26 @@ pipeline {
                 }
             }
         }
-        stage('Cleanup') {
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                script {
+                    // Appliquer le Secret, le ConfigMap (si besoin) et les fichiers YAML
+                    sh "kubectl apply -f k8s/mysql-secret.yaml -n ${KUBE_NAMESPACE}"
+                    sh "kubectl apply -f k8s/mysql-deployment.yaml -n ${KUBE_NAMESPACE}"
+                    sh "kubectl apply -f k8s/mysql-service.yaml -n ${KUBE_NAMESPACE}"
+
+                    // Déploiement Spring Boot
+                    sh "kubectl apply -f k8s/springboot-deployment.yaml -n ${KUBE_NAMESPACE}"
+                    sh "kubectl apply -f k8s/springboot-service.yaml -n ${KUBE_NAMESPACE}"
+
+                    // Optionnel : attendre que les pods soient prêts
+                    sh "kubectl rollout status deployment/student-management -n ${KUBE_NAMESPACE}"
+                }
+            }
+        }
+
+        stage('Cleanup Local Docker Images') {
             steps {
                 sh "docker image rm ${IMAGE_NAME}:${IMAGE_TAG} || true"
                 sh "docker image rm ${IMAGE_NAME}:latest || true"
@@ -60,7 +80,7 @@ pipeline {
 
     post {
         success {
-            echo "✅ Pipeline succeeded!"
+            echo "✅ Pipeline succeeded! Application déployée sur Kubernetes."
         }
         failure {
             echo "❌ Pipeline échoué. Vérifie les logs pour plus de détails."

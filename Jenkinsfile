@@ -27,14 +27,14 @@ pipeline {
             }
         }
         stage('SonarQube Analysis') {
-            environment {
-                SONAR_HOST_URL = 'http://localhost:9000/'
-                SONAR_AUTH_TOKEN = credentials('sonar-token-id')
+           steps {
+             withCredentials([string(credentialsId: 'sonar-token-id', variable: 'SONAR_TOKEN')]) {
+             sh "mvn sonar:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.login=$SONAR_TOKEN"
+             }
             }
-            steps {
-                sh "mvn sonar:sonar -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_AUTH_TOKEN"
-            }
-        }
+          }
+
+        
 
         stage('Archive Artifacts') {
             steps {
